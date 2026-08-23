@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليلك السياحي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg class="logo-compass" viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle cx="50" cy="50" r="3.5" fill="currentColor"/>
+      <path d="M50 12 L58 50 L50 88 L42 50 Z" fill="currentColor" opacity=".95"/>
+      <path d="M12 50 L50 42 L88 50 L50 58 Z" fill="currentColor" opacity=".55"/>
+    </svg>
+    <span class="logo-text">دليلك <em>السياحي</em></span>
+  </div>
+  <nav id="mainNav">
+    <button data-page="home" class="active">الرئيسية</button>
+    <button data-page="cities">المدن والمناطق</button>
+    <button data-page="guides">المرشدون السياحيون</button>
+    <button data-page="guideDash" id="navGuideDash" style="display:none;">لوحة المرشد</button>
+  </nav>
+  <div id="userBox"></div>
+</header>
+
+<main>
+
+  <!-- الصفحة الرئيسية -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <svg class="hero-compass" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M100 20 L112 100 L100 180 L88 100 Z" fill="currentColor" opacity=".9"/>
+        <path d="M20 100 L100 88 L180 100 L100 112 Z" fill="currentColor" opacity=".5"/>
+        <circle cx="100" cy="100" r="6" fill="currentColor"/>
+      </svg>
+      <span class="hero-eyebrow">دليلك الشخصي حول العالم</span>
+      <h1>اكتشف أجمل <em>المدن والمناطق</em> السياحية</h1>
+      <p>تصفح الوجهات، وتواصل مباشرة مع مرشدين سياحيين محترفين لتخطيط رحلتك القادمة</p>
+    </div>
+
+    <h2 class="section-title"><span class="eyebrow">وجهات مختارة</span>أبرز المدن</h2>
+    <div class="grid" id="homeCitiesGrid"></div>
+
+    <h2 class="section-title"><span class="eyebrow">خبرة محلية</span>مرشدون مميزون</h2>
+    <div class="grid" id="homeGuidesGrid"></div>
+  </section>
+
+  <!-- صفحة المدن -->
+  <section id="page-cities" class="page">
+    <h2 class="section-title"><span class="eyebrow">استكشف</span>المدن والمناطق السياحية</h2>
+    <div class="map-box"><div id="citiesMap"></div></div>
+    <div class="search-bar">
+      <input type="text" id="citySearch" placeholder="ابحث عن مدينة أو منطقة...">
+    </div>
+    <div class="grid" id="citiesGrid"></div>
+  </section>
+
+  <!-- صفحة المرشدين -->
+  <section id="page-guides" class="page">
+    <h2 class="section-title"><span class="eyebrow">تعرف عليهم</span>المرشدون السياحيون</h2>
+    <div class="search-bar">
+      <input type="text" id="guideSearch" placeholder="ابحث باسم المرشد أو التخصص...">
+      <select id="guideCityFilter"><option value="">كل المدن</option></select>
+    </div>
+    <div class="grid" id="guidesGrid"></div>
+  </section>
+
+  <!-- تسجيل الدخول -->
+  <section id="page-login" class="page">
+    <div class="form-box">
+      <h2>تسجيل الدخول</h2>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="doLogin()">دخول</button>
+      <div class="switch-link">
+        <a onclick="goto('forgot')">نسيت كلمة السر؟</a>
+      </div>
+      <div class="switch-link">ليس لديك حساب؟ <a onclick="goto('register')">إنشاء حساب جديد</a></div>
+    </div>
+  </section>
+
+  <!-- نسيت كلمة السر -->
+  <section id="page-forgot" class="page">
+    <div class="form-box">
+      <h2>استعادة كلمة السر</h2>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px;">
+        أدخل بريدك الإلكتروني المسجل، ثم عيّن كلمة سر جديدة لحسابك.
+      </p>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="forgotEmail" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة السر الجديدة</label>
+        <input type="password" id="forgotNewPassword" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة السر الجديدة</label>
+        <input type="password" id="forgotConfirmPassword" placeholder="••••••••">
+      </div>
+      <button class="btn accent" onclick="doResetPassword()">إعادة تعيين كلمة السر</button>
+      <div class="switch-link"><a onclick="goto('login')">العودة لتسجيل الدخول</a></div>
+    </div>
+  </section>
+
+  <!-- إنشاء حساب -->
+  <section id="page-register" class="page">
+    <div class="form-box">
+      <h2>إنشاء حساب جديد</h2>
+      <div class="role-select">
+        <label><input type="radio" name="regRole" value="tourist" checked><span>👤 سائح</span></label>
+        <label><input type="radio" name="regRole" value="guide"><span>🧑‍✈️ مرشد سياحي</span></label>
+      </div>
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="regName" placeholder="اسمك">
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="regEmail" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="regPassword" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="doRegister()">إنشاء الحساب</button>
+      <div class="switch-link">لديك حساب بالفعل؟ <a onclick="goto('login')">تسجيل الدخول</a></div>
+    </div>
+  </section>
+
+  <!-- لوحة تحكم المرشد -->
+  <section id="page-guideDash" class="page">
+    <div class="dash-header">
+      <h2 class="section-title" style="margin:0;"><span class="eyebrow">مساحتك الخاصة</span>لوحة تحكم المرشد السياحي</h2>
+    </div>
+    <div id="guideDashContent"></div>
+  </section>
+
+</main>
+
+<footer>
+  <svg class="footer-compass" viewBox="0 0 100 100" width="22" height="22" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M50 12 L58 50 L50 88 L42 50 Z" fill="currentColor"/>
+  </svg>
+  <span>© 2026 دليلك السياحي — جميع الحقوق محفوظة</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="guideModal">
+  <div class="modal-box" id="guideModalBody"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
